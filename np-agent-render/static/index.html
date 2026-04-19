@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NP Agent Demo</title>
+</head>
+<body style="font-family:Arial;padding:40px;">
+    <h1>NP Agent - Demo Online</h1>
+    <p>Upload CSV de rejeições e execute recuperação</p>
+
+    <input type="file" id="file"><br><br>
+    <button onclick="upload()">Upload CSV</button>
+    <button onclick="recover()">Rodar recuperação</button>
+
+    <pre id="out"></pre>
+
+    <script>
+    async function upload(){
+        const f = document.getElementById("file").files[0]
+        const fd = new FormData()
+        fd.append("file", f)
+        const r = await fetch("/api/upload",{method:"POST",body:fd})
+        document.getElementById("out").innerText = await r.text()
+    }
+
+    async function recover(){
+        const r = await fetch("/api/recover",{method:"POST"})
+        document.getElementById("out").innerText = await r.text()
+    }
+    </script>
+</body>
+</html>
