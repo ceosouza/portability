@@ -1,10 +1,11 @@
-
-import os
+from pathlib import Path
 from fastapi import FastAPI, UploadFile, File
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import csv
 from io import StringIO
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI()
 cases = []
@@ -17,7 +18,7 @@ def health():
 async def upload(file: UploadFile = File(...)):
     global cases
     content = await file.read()
-    reader = csv.DictReader(StringIO(content.decode()))
+    reader = csv.DictReader(StringIO(content.decode("utf-8")))
     cases = []
     for i, row in enumerate(reader):
         cases.append({
@@ -35,11 +36,10 @@ def get_cases():
 @app.post("/api/recover")
 def recover():
     for c in cases:
-        if c["code"] in ["202","401","303"]:
+        if c["code"] in ["202", "401", "303"]:
             c["status"] = "APPROVED"
         else:
             c["status"] = "HUMAN"
     return {"done": True}
 
-# Serve frontend
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
+app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
